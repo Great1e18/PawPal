@@ -1,0 +1,7 @@
+{
+  "name": "pawpal-bupt",
+  "private": true,
+  "scripts": {
+    "start": "node server.mjs"
+  }
+}
