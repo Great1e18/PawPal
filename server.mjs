@@ -1,3 +1,4 @@
+import qrcode from "./vendor/qrcode.mjs";
 import http from "node:http";
 import fs from "node:fs";
 import os from "node:os";
@@ -12,6 +13,17 @@ const file = process.env.PAWPAL_DB || ".data.json";
 let data = fs.existsSync(file)
   ? JSON.parse(fs.readFileSync(file))
   : { rev: 0, state: null };
+function phoneLinks() {
+  return Object.values(os.networkInterfaces())
+    .flat()
+    .filter(
+      (item) =>
+        !item.internal &&
+        item.family === "IPv4" &&
+        !item.address.startsWith("169.254."),
+    )
+    .map((item) => "http://" + item.address + ":" + port);
+}
 http
   .createServer(async (req, res) => {
     const send = (code, value = "") => {
@@ -19,6 +31,22 @@ http
       res.end(value);
     };
     res.setHeader("Cache-Control", "no-store");
+    if (req.url === "/phone-links") {
+      if (!["127.0.0.1", "::ffff:127.0.0.1"].includes(req.socket.remoteAddress))
+        return send(404);
+      res.setHeader("Content-Type", "application/json");
+      return send(
+        200,
+        JSON.stringify(
+          phoneLinks().map((url) => {
+            const qr = qrcode(0, "M");
+            qr.addData(url);
+            qr.make();
+            return { url, image: qr.createDataURL(8) };
+          }),
+        ),
+      );
+    }
     if (req.url === "/api") {
       res.setHeader("Content-Type", "application/json");
       if (
@@ -62,7 +90,5 @@ http
   })
   .listen(port, "0.0.0.0", () => {
     console.log("http://localhost:" + port);
-    for (const item of Object.values(os.networkInterfaces()).flat())
-      if (!item.internal && item.family === "IPv4")
-        console.log("http://" + item.address + ":" + port);
+    for (const url of phoneLinks()) console.log(url);
   });

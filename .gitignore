@@ -3,3 +3,6 @@
 /935a116aadf9e257733c0f4127cc560a.jpg
 .data*
 node_modules/
+
+# Local course materials
+/reference/

@@ -591,3 +591,31 @@ button:disabled {
     padding: 19px;
   }
 }
+.phone-link {
+  color: #12695c;
+  background: #e1f1eb;
+  white-space: nowrap;
+}
+@media (max-width: 1050px) {
+  .bar .line {
+    gap: 2px;
+  }
+  .bar {
+    gap: 4px;
+  }
+  nav button {
+    padding: 8px;
+  }
+}
+@media (max-width: 900px) {
+  .bar:has(.phone-link) {
+    flex-wrap: wrap;
+    height: auto;
+    padding: 8px 0;
+  }
+  .bar:has(.phone-link) nav {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+  }
+}

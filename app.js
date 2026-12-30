@@ -135,13 +135,43 @@ function language() {
   localStorage.lang = cn ? "zh" : "en";
   render();
 }
+async function phoneLinks() {
+  const title = t("Open on phone", "手机扫码打开");
+  try {
+    const links = await (await fetch("/phone-links")).json();
+    if (!links.length) throw Error();
+    show(
+      title,
+      "<p>" +
+        t(
+          "Connect both devices to the same Wi-Fi, then scan with your phone camera. Close this window to resume updates.",
+          "手机和电脑连接同一 Wi-Fi，用手机相机扫码。关闭此窗口后继续同步。",
+        ) +
+        "</p>" +
+        links
+          .map(
+            ({ url, image }) =>
+              `<div style="text-align:center;margin:14px auto"><img style="width:264px;max-width:100%;display:block;margin:auto" src="${esc(image)}" alt="QR"><code>${esc(url)}</code></div>`,
+          )
+          .join(""),
+    );
+  } catch {
+    show(
+      title,
+      t(
+        "Check your computer’s Wi-Fi connection and try again.",
+        "请检查电脑的 Wi-Fi 连接后重试。",
+      ),
+    );
+  }
+}
 function render() {
   document.documentElement.lang = cn ? "zh-CN" : "en";
   const nav = cn
     ? ["首页", "猫咪档案", "照护动态", "领养"]
     : ["Home", "Cat profiles", "Activity", "Adoption"];
   $("header").innerHTML =
-    `<div class="bar">${btn("PawPal", "go(0)", "brand", "paw-print")}<nav>${nav.map((n, i) => btn(n, "go(" + i + ")", page === i ? "active" : "", ["house", "cat", "history", "heart"][i])).join("")}</nav><div class="line">${btn(t("中文", "EN"), "language()")}<span title="${t("Alerts", "提醒")}">${btn("", "alerts()", state.cats.some((_, i) => status(i) === 2) ? "round dot" : "round", "bell")}</span>${btn(esc(state.person.name.slice(0, 2).toUpperCase()), "profile()", "avatar")}</div></div>`;
+    `<div class="bar">${btn("PawPal", "go(0)", "brand", "paw-print")}<nav>${nav.map((n, i) => btn(n, "go(" + i + ")", page === i ? "active" : "", ["house", "cat", "history", "heart"][i])).join("")}</nav><div class="line">${shared && ["localhost", "127.0.0.1"].includes(location.hostname) ? btn(t("Phone QR", "手机扫码"), "phoneLinks()", "phone-link") : ""}${btn(t("中文", "EN"), "language()")}<span title="${t("Alerts", "提醒")}">${btn("", "alerts()", state.cats.some((_, i) => status(i) === 2) ? "round dot" : "round", "bell")}</span>${btn(esc(state.person.name.slice(0, 2).toUpperCase()), "profile()", "avatar")}</div></div>`;
   const reportBtn = btn(
     t("Report a sighting", "上报目击"),
     "report()",
